@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050907">
+<title>Входящее сообщение</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Marck+Script&display=swap");
+:root{
+  --green:#39ff78;--green-soft:#b0ffc7;--black:#050907;
+  --burgundy:#641d36;--burgundy-dark:#210d16;
+  --cream:#f3e8d5;--ink:#64213a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Courier New",monospace}
+body{min-height:100vh;background:var(--black);color:var(--green);overflow-x:hidden;transition:background 1s,color 1s}
+body.romantic{background:radial-gradient(ellipse at top,#762843 0%,#42182a 48%,#1b0b12 100%);color:var(--cream)}
+#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.5;transition:opacity 1s}
+body.romantic #matrix{opacity:.07}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.24;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.17) 4px)}
+.app{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.screen{display:none;width:min(760px,100%);animation:appear .55s ease both}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.terminal{position:relative;padding:clamp(25px,5vw,48px);background:rgba(4,17,10,.91);border:1px solid rgba(57,255,120,.55);box-shadow:0 0 32px rgba(57,255,120,.12),inset 0 0 26px rgba(57,255,120,.035)}
+.terminal:before{content:"SYSTEM // SECURE CONNECTION";position:absolute;top:-10px;left:18px;padding:2px 10px;background:#050907;color:var(--green);font-size:10px;letter-spacing:2px}
+.topline{display:flex;justify-content:space-between;gap:12px;margin-bottom:34px;color:var(--green-soft);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.eyebrow,.progress{font-size:11px;letter-spacing:2.5px;color:var(--green-soft)}
+h1,h2{font-weight:400;line-height:1.2;margin:16px 0}
+h1{font-size:clamp(28px,6vw,48px);text-shadow:0 0 16px rgba(57,255,120,.28)}
+h2{font-size:clamp(24px,4vw,35px)}
+p{line-height:1.7}
+.date{margin-top:20px;font-size:14px;letter-spacing:3px;color:var(--green-soft)}
+.muted{color:#a1c9ad}
+.message-line{margin:40px 0 20px;padding:16px 0;border-top:1px solid #245c39;border-bottom:1px solid #245c39;color:var(--green-soft);letter-spacing:1px}
+label{display:block;margin:27px 0 10px;color:var(--green-soft);font-size:13px;line-height:1.7}
+input{width:100%;padding:16px 14px;border:1px solid rgba(57,255,120,.55);outline:none;background:rgba(0,0,0,.5);color:var(--green);font:inherit;font-size:16px}
+input:focus{border-color:var(--green);box-shadow:0 0 15px rgba(57,255,120,.18)}
+input::placeholder{color:#668d72}
+button{margin-top:22px;min-height:50px;padding:14px 22px;border:1px solid var(--green);background:rgba(57,255,120,.07);color:var(--green);font:inherit;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.25s}
+button:hover{background:var(--green);color:var(--black);box-shadow:0 0 20px rgba(57,255,120,.3)}
+.error{min-height:22px;margin:12px 0 0;color:#ff8585;font-size:13px}
+.success{min-height:24px;margin-top:18px;color:var(--green-soft);font-size:13px;letter-spacing:.5px}
+.hint{margin:22px 0;padding:16px;border-left:2px solid var(--green);background:rgba(57,255,120,.055);color:#c1e9ce;font-size:13px;line-height:1.85;overflow-wrap:anywhere}
+.count-title{margin:0 0 25px;color:var(--green-soft);font-size:12px;letter-spacing:2px}
+.countdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.time-unit{padding:22px 8px;text-align:center;border:1px solid rgba(57,255,120,.45);background:rgba(57,255,120,.045)}
+.time-unit strong{display:block;font-size:clamp(28px,7vw,46px);font-weight:400}
+.time-unit span{display:block;margin-top:9px;color:var(--green-soft);font-size:11px;letter-spacing:1.5px}
+.soon{margin:24px 0 4px;color:var(--green-soft);font-size:clamp(17px,3vw,21px);letter-spacing:1px;text-align:center}
+.letter-area{width:min(780px,100%);margin:0 auto;text-align:center}
+.letter-caption{margin-bottom:20px;color:var(--cream);font-size:11px;letter-spacing:3px}
+.letter-card{padding:clamp(24px,5vw,48px);background:var(--cream);color:var(--ink);border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 55px rgba(0,0,0,.3);font-family:"Marck Script","Segoe Print","Bradley Hand",cursive;font-size:clamp(20px,2.7vw,25px);line-height:1.55;text-align:left}
+.letter-main{margin:0;white-space:normal}
+.letter-ps{margin:28px 0 0}
+.farewell{margin-top:26px;color:var(--cream);font-size:13px;letter-spacing:3px}
+.heart{position:fixed;z-index:1;pointer-events:none;color:#efafc2;opacity:0;animation:floatUp 5.5s linear forwards;text-shadow:0 0 12px rgba(255,190,210,.5)}
+@keyframes floatUp{0%{transform:translateY(20px) scale(.7) rotate(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-110vh) scale(1.3) rotate(25deg);opacity:0}}
+body.romantic .terminal{background:rgba(43,15,27,.8);border-color:rgba(243,232,213,.38);box-shadow:0 0 35px rgba(15,0,8,.28)}
+body.romantic .terminal:before{background:#3b1424;color:var(--cream)}
+body.romantic .topline,body.romantic .eyebrow,body.romantic .progress,body.romantic label{color:var(--cream)}
+@media(max-width:520px){.app{padding:20px 12px}.terminal{padding:27px 19px}.topline{font-size:8px}.countdown{gap:7px}.time-unit{padding:17px 4px}.time-unit span{font-size:9px}button{width:100%}}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas><div class="scanlines"></div>
+<main class="app">
+
+  <!-- Главная страница -->
+  <section class="screen active" id="home">
+    <div class="terminal">
+      <div class="topline"><span>private terminal</span><span>connection: encrypted</span></div>
+      <div class="eyebrow">INCOMING TRANSMISSION // 001</div>
+      <h1>Входящее сообщение</h1>
+      <div class="date">20 ДЕКАБРЯ 2026 ГОДА</div>
+      <div class="message-line">&gt; получено новое сообщение...</div>
+      <button onclick="showScreen('identity')">Открыть сообщение</button>
+    </div>
+  </section>
+
+  <!-- Проверка личности -->
+  <section class="screen" id="identity">
+    <div class="terminal">
+      <div class="topline"><span>security protocol</span><span>stage 01</span></div>
+      <div class="progress">[ ИДЕНТИФИКАЦИЯ ПОЛЬЗОВАТЕЛЯ ]</div>
+      <h2>Проверка личности</h2>
+      <label for="nameInput">Кто является любимым человеком разработчика данной системы?</label>
+      <input id="nameInput" type="text" placeholder="Введите имя..." autocomplete="off">
+      <div class="error" id="nameError" aria-live="polite"></div>
+      <div class="success" id="identitySuccess" aria-live="polite"></div>
+      <button onclick="checkIdentity()">Подтвердить личность</button>
+    </div>
+  </section>
+
+  <!-- Раскодировка -->
+  <section class="screen" id="decode">
+    <div class="terminal">
+      <div class="topline"><span>decryption module</span><span>stage 02</span></div>
+      <div class="progress">[ ДОСТУП К ЗАШИФРОВАННОМУ СООБЩЕНИЮ ]</div>
+      <h2>Раскодировка информации</h2>
+      <div class="hint">Тот волшебный вечер и симфония при свечах, город в котором мы были вдвоем и дата которую я очень жду!<br><br>день месяц год (8 цифр) / код региона (2 цифры) / день месяц год (8 цифр)</div>
+      <label for="passwordInput">Введите пароль к сообщению</label>
+      <input id="passwordInput" type="text" inputmode="numeric" maxlength="18" placeholder="Введите 18 цифр..." autocomplete="off">
+      <div class="error" id="passwordError" aria-live="polite"></div>
+      <button onclick="checkPassword()">Раскодировать</button>
+    </div>
+  </section>
+
+  <!-- Обратный отсчёт: только счётчик, надпись и кнопка -->
+  <section class="screen" id="countdownScreen">
+    <div class="terminal">
+      <div class="topline"><span>time synchronization</span><span>stage 03</span></div>
+      <div class="count-title">ВРЕМЯ ДО НАШЕЙ ВСТРЕЧИ // 30.12.2026</div>
+      <div class="countdown" aria-live="polite">
+        <div class="time-unit"><strong id="days">00</strong><span>ДНЕЙ</span></div>
+        <div class="time-unit"><strong id="minutes">00</strong><span>МИНУТ</span></div>
+        <div class="time-unit"><strong id="seconds">00</strong><span>СЕКУНД</span></div>
+      </div>
+      <div class="soon">Скоро, скоро, совсем скоро...</div>
+      <div style="text-align:center"><button onclick="openLetter()">Открыть сообщение</button></div>
+    </div>
+  </section>
+
+  <!-- Письмо -->
+  <section class="screen" id="letter">
+    <div class="letter-area">
+      <div class="letter-caption">PRIVATE MESSAGE // DECRYPTED</div>
+      <article class="letter-card">
+        <p class="letter-main">Мой любимый, Влад😘! Сегодня твой профессиональный праздник, и я хочу сказать, как сильно я горжусь тобой. Твоим умом, твоим упорством, твоими знаниями и тем, каким замечательным человеком ты являешься.🧑‍💻Хоть ты и учишься, это много стоит, ведь все в жизни дается не легко, но нужно преодолевать те препятствия, что у нас на пути и не сдаваться, ведь выход есть действительно всегда! Ты умеешь разбираться в сложнейших системах и находить решения там, где другие только начинают думать.😄 Но есть одна система, которую ты уже давно успешно взломал. Это моё сердце.❤️ И, кажется, я совсем не против того, чтобы ты оставался его единственным обладателем доступа. Пусть в твоей жизни никогда не будет критических ошибок, бесконечных циклов и потерянных данных.☺️ Пусть каждый новый день приносит тебе новые знания, возможности и поводы гордиться собой. А я всегда буду рядом, даже если между нами сотни километров.😉 С профессиональным праздником, мой дорогой!🤗</p>
+        <p class="letter-ps">P. S. Твой доступ к моему сердцу бессрочный. Пароль менять не планирую)💖</p>
+      </article>
+      <div class="farewell">До скорой встречи...</div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Анимированный фон с падающими символами
+const canvas=document.getElementById('matrix');
+const ctx=canvas.getContext('2d');
+const fontSize=15;
+let drops=[];
+const symbols='アカサタナハマヤラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function resizeMatrix(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  drops=Array(Math.ceil(canvas.width/fontSize)).fill(1);
+}
+function drawMatrix(){
+  ctx.fillStyle='rgba(5,9,7,.075)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#39ff78';
+  ctx.font=fontSize+'px monospace';
+  for(let i=0;i<drops.length;i++){
+    const char=symbols[Math.floor(Math.random()*symbols.length)];
+    ctx.fillText(char,i*fontSize,drops[i]*fontSize);
+    if(drops[i]*fontSize>canvas.height&&Math.random()>.975)drops[i]=0;
+    drops[i]++;
+  }
+}
+resizeMatrix();
+window.addEventListener('resize',resizeMatrix);
+setInterval(drawMatrix,48);
+
+// Переключение экранов
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Этап 1: проверка имени
+function checkIdentity(){
+  const value=document.getElementById('nameInput').value.trim().toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ');
+  const error=document.getElementById('nameError');
+  const success=document.getElementById('identitySuccess');
+  if(value==='влад'||value==='влад михайлов'){
+    error.textContent='';
+    success.textContent='> Идентификация прошла успешно.';
+    setTimeout(()=>showScreen('decode'),1100);
+  }else{
+    success.textContent='';
+    error.textContent='> Личность не подтверждена. Попробуй ещё раз.';
+  }
+}
+document.getElementById('nameInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')checkIdentity();
+});
+
+// Этап 2: пароль. Сравнение точное, включая все нули.
+function checkPassword(){
+  const value=document.getElementById('passwordInput').value.trim().replace(/\s/g,'');
+  const error=document.getElementById('passwordError');
+  if(value==='090120267830122026'){
+    error.textContent='';
+    showScreen('countdownScreen');
+    updateCountdown();
+  }else{
+    error.textContent='> Неверный пароль. Проверь последовательность цифр.';
+  }
+}
+document.getElementById('passwordInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')checkPassword();
+});
+
+// Этап 3: реальный отсчёт до полуночи 30 декабря 2026 года
+// Время берётся с устройства посетителя, поэтому счётчик актуален при каждом открытии сайта.
+const meetingDate=new Date(2026,11,30,0,0,0);
+function updateCountdown(){
+  const diff=Math.max(0,meetingDate.getTime()-Date.now());
+  const wholeDays=Math.floor(diff/86400000);
+  const remainingAfterDays=diff-wholeDays*86400000;
+  const remainingMinutes=Math.floor(remainingAfterDays/60000);
+  const remainingSeconds=Math.floor((remainingAfterDays%60000)/1000);
+  document.getElementById('days').textContent=String(wholeDays).padStart(2,'0');
+  document.getElementById('minutes').textContent=String(remainingMinutes).padStart(2,'0');
+  document.getElementById('seconds').textContent=String(remainingSeconds).padStart(2,'0');
+  if(diff===0)document.querySelector('.soon').textContent='Этот день настал ❤️';
+}
+setInterval(()=>{
+  if(document.getElementById('countdownScreen').classList.contains('active'))updateCountdown();
+},1000);
+
+// Этап 4: смена темы и открытие письма
+let heartsStarted=false;
+function openLetter(){
+  document.body.classList.add('romantic');
+  showScreen('letter');
+  if(!heartsStarted){
+    heartsStarted=true;
+    setInterval(createHeart,850);
+    for(let i=0;i<12;i++)setTimeout(createHeart,i*120);
+  }
+}
+function createHeart(){
+  if(!document.body.classList.contains('romantic'))return;
+  const heart=document.createElement('span');
+  heart.className='heart';
+  heart.textContent=Math.random()>.5?'♥':'♡';
+  heart.style.left=Math.random()*100+'vw';
+  heart.style.bottom='-25px';
+  heart.style.fontSize=(13+Math.random()*18)+'px';
+  heart.style.animationDuration=(4+Math.random()*3)+'s';
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),7500);
+}
+</script>
+</body>
+</html>
